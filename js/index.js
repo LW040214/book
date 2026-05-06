@@ -3364,13 +3364,23 @@
 })(jQuery);
 
 $(window).ready(function () {
+    var BASE_W = 600, BASE_H = 307;
+
+    function getSize() {
+        var $pc = $('.pages-container');
+        var w = $pc.width();
+        if (!w) w = Math.min($(window).width(), 960) * 0.915;
+        if ($(window).width() <= 768) w *= 0.75;
+        var h = w * (BASE_H / BASE_W);
+        return { width: Math.round(w), height: Math.round(h) };
+    }
+
+    var size = getSize();
+
     $('.pages').turn({
         duration: 1500,
-        width: 600,
-        height: 307,
-        //  acceleration: true,
-        //  display: 'single',
-        // autoCenter: true,
+        width: size.width,
+        height: size.height,
         turnCorners: "bl,br",
         elevation: 300,
         when: {
@@ -3378,6 +3388,15 @@ $(window).ready(function () {
                 console.log('Current view: ', $(this).turn('view'));
             }
         }
+    });
+
+    var resizeTimer;
+    $(window).on('resize orientationchange', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            var s = getSize();
+            $('.pages').turn('size', s.width, s.height);
+        }, 150);
     });
 });
 
